@@ -4,24 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "5d38f3dd325c690e",
+        "id": "06b929ecc614763b",
         "type": "tabs",
         "children": [
           {
-            "id": "79f22c5ab2bf8c7f",
+            "id": "9e5790700afda4a8",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "mindmap.canvas",
-                "viewState": {
-                  "x": -778.6844163524239,
-                  "y": -1338.0450502469616,
-                  "zoom": 0.3504379690575934
-                }
+                "file": "web exploitation/JSON Web Token Attacks/What is JSON?.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "mindmap"
+              "icon": "lucide-file",
+              "title": "What is JSON?"
             }
           }
         ]
@@ -191,6 +188,32 @@
       "bases:Create new base": false
     }
   },
-  "active": "79f22c5ab2bf8c7f",
-  "lastOpenFiles": []
+  "active": "9e5790700afda4a8",
+  "lastOpenFiles": [
+    "web exploitation/JSON Web Token Attacks/JWT Attacks.md",
+    "web exploitation/JSON Web Token Attacks/JSON Web Token.canvas",
+    "web exploitation/Insecure FIle/Insecure File Upload.md",
+    "web exploitation/HTTP Protocol/1. HTTP PROTOCOL.md",
+    "SOURCE.md",
+    "cryptography/RSA/Attack on RSA.md",
+    "cryptography/RSA/Common Modulus Attack.md",
+    "cryptography/RSA/Hastad.md",
+    "cryptography/RSA/Multiprime.md",
+    "cryptography/RSA/RSA.md",
+    "cryptography/RSA/Twin Prime.md",
+    "forensic/Network Forensic/fundamentals/IPv4.md",
+    "forensic/Network Forensic/fundamentals/IPv6.md",
+    "README.md",
+    "web exploitation/prototype pollution/mindmap.canvas",
+    "web exploitation/Sql/mindmap.canvas",
+    "web exploitation/XSS/mindmap.canvas",
+    "web exploitation/Web Exploitation.md",
+    "mindmap.canvas",
+    "web exploitation/Broken Api/Acount Takeover (ATO) & Business Logic Flaws/Business Logic Flaws.md",
+    "web exploitation/Broken Api/Acount Takeover (ATO) & Business Logic Flaws/Account Takeover.md",
+    "basics/basic.canvas",
+    "basics/cve.md",
+    "basics/capture the flag.md",
+    "basics/pengertian cyber security.md"
+  ]
 }
