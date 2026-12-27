@@ -1,49 +1,39 @@
 # Attack on RSA
 
-> Catatan ini membahas kelemahan **implementasi** RSA, bukan cara mematahkan RSA yang dikonfigurasi dengan benar. RSA modern dengan modulus yang cukup besar, parameter yang benar, dan padding standar tidak dapat diserang hanya dari kunci publiknya.
-
-## Gambaran umum
-
-Keamanan RSA bergantung pada dua hal: sulitnya memfaktorkan modulus `n`, serta cara RSA digunakan. Banyak serangan muncul ketika pembuat kunci memilih prima yang buruk, memakai parameter yang sama untuk beberapa pihak, atau mengenkripsi *raw RSA* tanpa padding.
-
-Public key RSA adalah `(n, e)`, dengan `n = p × q`. Ciphertext dasar dihitung sebagai:
-
-`c = m^e mod n`
-
-Dalam praktik, pesan **tidak boleh** langsung dipakai sebagai `m`. Gunakan RSA-OAEP untuk enkripsi dan RSA-PSS untuk tanda tangan.
+> Serangan RSA umumnya mengeksploitasi key generation, penggunaan raw RSA, padding, reuse parameter, atau kebocoran implementasi. Memiliki public key saja bukan berarti dapat mematahkan RSA yang dibuat dan digunakan sesuai standar.
 
 ## Keluarga serangan
 
-| Kategori | Kondisi yang salah | Dampak |
+| Materi | Prasyarat pokok | Hasil/risiko |
 | --- | --- | --- |
-| Faktorisasi lemah | `p` dan `q` memiliki pola atau terlalu dekat | Penyerang memperoleh faktor `n`, lalu kunci privat |
-| Eksponen/pesan kecil | `e` kecil dan pesan sama dikirim ke banyak penerima tanpa padding | Pesan dapat dipulihkan (Håstad) |
-| Modulus dipakai ulang | Satu `n` dipakai oleh beberapa eksponen privat | Pesan dapat dipulihkan (Common Modulus) |
-| Terlalu banyak faktor | `n` dibuat dari banyak prima sehingga masing-masing lebih pendek | Faktorisasi menjadi lebih mudah |
-| Implementasi | Oracle padding, perbedaan waktu, cache/power leakage, RNG lemah | Dapat membocorkan plaintext atau kunci |
+| [Håstad broadcast](Hastad.md) | pesan sama, exponent kecil, beberapa modulus coprime, raw RSA | pulihkan message dengan CRT dan exact root |
+| [Common modulus](Common%20Modulus%20Attack.md) | modulus sama, message sama, exponent coprime, raw RSA | pulihkan message dari Bézout relation |
+| [Faktor prima dekat](Twin%20Prime.md) | faktor `p,q` berjarak kecil | Fermat factorization dapat menemukan faktor |
+| [Multi-prime RSA](Multiprime.md) | terlalu banyak faktor untuk panjang modulus tertentu | faktor individual lebih kecil, factoring lebih mudah |
+| [Signature](../DSA/RSA%20Signature%20Attacks.md) | raw operation atau verifier/encoding bermasalah | signature forgery sesuai kelemahan implementasi |
 
-## Alur audit yang aman
+## Audit dalam sistem berizin
 
-1. Inventarisasi pasangan `(n, e)` dan jenis padding dari sistem yang memang berwenang diuji.
-2. Periksa apakah modulus unik dan apakah `gcd(n_i, n_j) = 1` untuk pasangan kunci yang berbeda. Nilai GCD lebih dari 1 menandakan faktor prima dipakai ulang.
-3. Validasi parameter pembangkit kunci: prima acak, berbeda, berukuran seimbang, dan tidak berdekatan.
-4. Pastikan enkripsi memakai OAEP dan tanda tangan memakai PSS; *textbook/raw RSA* tidak aman.
-5. Uji implementasi terhadap kebocoran waktu, pesan galat, dan oracle padding secara terkontrol.
+Catat public modulus dan exponent, padding/encryption scheme, skema signature, format key, serta versi library. Periksa duplikasi `n` dan common factor antar-modulus dengan GCD pada inventory yang berwenang. Tinjau bahwa API mengimplementasikan OAEP/PSS, validasi tidak membocorkan oracle, serta operasi private key terlindungi dari timing/fault.
 
-## Catatan penting
+Contoh pemeriksaan GCD lokal berikut menerima modulus yang memang Anda punya izin untuk audit. GCD selain 1 menunjukkan dua modulus punya faktor bersama; modulus yang sama menghasilkan GCD sama dengan modulus itu sendiri.
 
-- Panjang modulus yang lazim dipakai saat ini adalah minimal **2048 bit**; 3072 bit dapat dipilih untuk kebutuhan masa pakai lebih panjang.
-- Ganti seluruh kunci yang terbukti berbagi faktor, memiliki prima lemah, atau pernah diproses oleh generator angka acak yang bermasalah.
-- Serangan berikut sangat bergantung pada prasyaratnya. Mengetahui `e = 3`, misalnya, **bukan** berarti sebuah RSA-OAEP dapat dipecahkan.
+```python
+from math import gcd
 
-## Materi lanjutan
+moduli = [3233, 3763, 493]
+for i, left in enumerate(moduli):
+    for right in moduli[i + 1:]:
+        common = gcd(left, right)
+        if common > 1:
+            print(left, right, common)
+```
 
-- [[Hastad]] — broadcast attack pada eksponen publik kecil.
-- [[Common Modulus Attack]] — satu modulus dipakai untuk eksponen berbeda.
-- [[Twin Prime]] — faktor prima terlalu berdekatan.
-- [[Multiprime]] — konsekuensi RSA dengan lebih dari dua prima.
+Output memuat pasangan modulus toy yang berbagi faktor. Untuk inventory nyata, jangan mengeluarkan seluruh modulus/key ke log publik; laporan harus membatasi akses.
+
+Hasil kecil/toy menerangkan matematika saja. Jangan menjalankan oracle atau pengujian pada endpoint tanpa izin. Eksponen kecil `e=3` bukan otomatis kerentanan bila OAEP dan semua parameter digunakan benar.
 
 ## Referensi
 
-- [RFC 8017 — PKCS #1: RSA Cryptography Specifications](https://www.rfc-editor.org/rfc/rfc8017)
-- [NIST SP 800-56B Rev. 2](https://csrc.nist.gov/pubs/sp/800/56/b/r2/final)
+- [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017.html) — IETF, November 2016; OAEP, PSS, dan multi-prime; diakses 26 Desember 2026.
+- [NIST SP 800-56B Rev. 2](https://csrc.nist.gov/pubs/sp/800/56/b/r2/final) — NIST, Maret 2019; diperiksa 26 Desember 2026.

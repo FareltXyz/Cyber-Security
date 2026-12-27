@@ -1,44 +1,39 @@
-# Twin Prime Attack
+# Risiko Faktor RSA yang Berdekatan
 
-Dalam konteks RSA, “twin prime attack” biasanya mengacu pada modulus `n = p × q` dengan dua faktor prima yang **sangat berdekatan**—khususnya *twin primes* jika `q = p + 2`. Modulus seperti ini jauh lebih mudah difaktorkan daripada dua prima acak yang dipilih secara independen.
+> “Twin prime attack” biasanya merujuk pada modulus RSA dengan faktor `p` dan `q` yang sangat dekat, terutama pasangan prima kembar `q=p+2`. Fermat factorization menemukan faktor dekat jauh lebih cepat daripada faktor berjauhan.
 
-## Hubungan dengan faktorisasi Fermat
+## Fermat factorization
 
-Fermat's factorization menulis modulus ganjil sebagai selisih kuadrat:
+Untuk modulus ganjil `n=p*q`, tulis `n=a^2-b^2=(a-b)(a+b)`, dengan `a=(p+q)/2` dan `b=(q-p)/2`. Jika `p` dan `q` dekat, `b` kecil dan `a` dekat `sqrt(n)`. Pencarian mulai dari `ceil(sqrt(n))` sampai `a^2-n` merupakan kuadrat sempurna.
 
-`n = a² - b² = (a - b)(a + b)`
+## Contoh
 
-Jika `p` dan `q` dekat, maka:
+Dengan `p=101`, `q=103`, `n=10403`: `a=102`, `b=1`, dan `102^2-10403=1`. Maka faktor ialah `102-1=101` dan `102+1=103`.
 
-`a = (p + q) / 2` dan `b = (q - p) / 2`
+```python
+from math import isqrt
 
-bernilai kecil. Algoritma cukup mencoba nilai `a` mulai dari `ceil(√n)` hingga `a² - n` merupakan kuadrat sempurna. Untuk twin primes, nilai yang benar berada sangat dekat dengan akar kuadrat `n`.
+n = 101 * 103
+a = isqrt(n)
+if a * a < n:
+    a += 1
+while True:
+    difference = a * a - n
+    b = isqrt(difference)
+    if b * b == difference:
+        p, q = a - b, a + b
+        break
+    a += 1
+print(p, q)
+```
 
-## Contoh kecil
+Output `101 103`. Contoh ini hanya menunjukkan ide dan tidak merepresentasikan RSA produksi.
 
-Ambil `p = 101` dan `q = 103`, maka `n = 10403`.
+## Dampak dan mitigasi
 
-- `a = (101 + 103) / 2 = 102`
-- `b = (103 - 101) / 2 = 1`
-- `10403 = 102² - 1² = (102 - 1)(102 + 1) = 101 × 103`
-
-Contoh ini hanya untuk menunjukkan pola. Kunci produksi tidak boleh menggunakan angka kecil.
-
-## Dampak terhadap RSA
-
-Setelah `p` dan `q` diketahui, penyerang dapat menghitung `φ(n) = (p - 1)(q - 1)` dan memperoleh eksponen privat `d` dari invers modular `e`. Karena itu, memilih faktor dekat membuat seluruh pasangan kunci tidak aman.
-
-## Mitigasi
-
-- Gunakan generator prima kriptografis dari pustaka tepercaya, bukan prima buatan sendiri.
-- Pilih `p` dan `q` secara independen dari sumber acak kriptografis.
-- Tolak pasangan prima yang selisihnya terlalu kecil; implementasi pembuat kunci yang baik lazimnya sudah melakukan pemeriksaan jarak.
-- Jangan memakai prima berstruktur atau prima dari daftar statis.
-
-## Catatan
-
-Fermat bukan metode praktis untuk memfaktorkan RSA-2048 yang dibuat dengan benar. Serangan ini penting sebagai pelajaran bahwa “prima” saja tidak cukup: cara memilih prima juga menentukan keamanan.
+Setelah faktor ditemukan, parameter privat RSA dapat dihitung dan key dianggap kompromi. Buat faktor memakai generator prima kriptografis tepercaya; jangan memilih dari daftar tetap atau pola buatan sendiri. Implementasi key generation harus membuat faktor secara independen dan memenuhi standar. Kedekatan tertentu tidak selalu berarti factoring cepat pada semua ukuran; risiko paling jelas saat jaraknya sangat kecil.
 
 ## Referensi
 
-- [Handbook of Applied Cryptography, Chapter 3 — Factoring](https://cacr.uwaterloo.ca/hac/)
+- [Handbook of Applied Cryptography, Chapter 3](https://cacr.uwaterloo.ca/hac/) — faktorisasi integer; diakses 26 Desember 2026.
+- [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017.html) — IETF, parameter RSA; diakses 26 Desember 2026.

@@ -1,49 +1,41 @@
 # Multi-prime RSA
 
-Multi-prime RSA adalah varian RSA dengan modulus:
+> Multi-prime RSA memakai tiga atau lebih faktor prima pada modulus. CRT dapat mempercepat private operation, tetapi pada panjang modulus tetap setiap faktor menjadi lebih kecil dan security margin faktorisasi turun.
 
-`n = r₁ × r₂ × … × r_u`, dengan `u ≥ 3`
+## Struktur dan rumus
 
-Berbeda dari RSA biasa yang memakai dua prima (`p` dan `q`), varian ini memakai lebih banyak faktor prima. Standar PKCS #1 mendefinisikan struktur multi-prime RSA dan parameter CRT-nya.
+`n = r1*r2*...*ru`, dengan faktor prima berbeda dan `u>=3`. Gunakan `lambda(n)=lcm(r1-1,...,ru-1)`, pilih `e` koprima terhadap `lambda(n)`, lalu `d=e^-1 mod lambda(n)`. Struktur serta nilai CRT tambahan didefinisikan dalam RFC 8017 Appendix A.1.2.
 
-## Mengapa dipakai?
+## Contoh toy
 
-Operasi dekripsi dan penandatanganan dapat dipercepat dengan CRT, karena eksponensiasi dilakukan pada modulus prima yang lebih kecil lalu hasilnya digabung kembali. Ini dapat berguna pada perangkat yang membutuhkan performa privat-key tinggi.
+Untuk `r=[5,7,11]`, `n=385` dan `lambda(n)=lcm(4,6,10)=60`. Dengan `e=7`, inverse-nya `d=43` karena `7*43 mod 60=1`.
 
-Namun, untuk ukuran `n` yang sama, setiap faktor prima menjadi lebih pendek saat jumlah prima bertambah. Faktor yang lebih pendek memberi margin keamanan faktorisasi yang lebih kecil. Karena itu, multi-prime RSA adalah pertukaran antara performa dan keamanan, bukan peningkatan keamanan.
+```python
+from math import lcm
 
-## Parameter kunci
+primes = [5, 7, 11]
+n = 1
+for prime in primes:
+    n *= prime
+lambda_n = lcm(*(prime - 1 for prime in primes))
+e = 7
+d = pow(e, -1, lambda_n)
+message = 42
+ciphertext = pow(message, e, n)
+print(n, lambda_n, d, pow(ciphertext, d, n))
+```
 
-Untuk `u` prima yang berbeda:
+Output `385 60 43 42`. Ini menunjukkan relasi key dan round trip, bukan evaluasi keamanan atau format key produksi.
 
-- `λ(n) = lcm(r₁ - 1, r₂ - 1, …, r_u - 1)`
-- pilih `e` sehingga `gcd(e, λ(n)) = 1`
-- hitung `d = e⁻¹ mod λ(n)`
+## Risiko dan pemilihan
 
-Implementasi biasanya menyimpan eksponen CRT `d_i = d mod (r_i - 1)` serta koefisien CRT. Semua prima dan parameter CRT ini adalah bagian dari rahasia kunci privat.
-
-## Risiko dan salah konfigurasi
-
-| Risiko | Penjelasan |
-| --- | --- |
-| Faktor terlalu kecil | Semakin banyak prima untuk modulus tetap, semakin pendek tiap prima dan semakin rendah keamanan faktorisasi. |
-| RNG buruk | Faktor dapat terulang pada kunci lain; `gcd` antar-modulus dapat menemukan faktor bersama. |
-| Implementasi CRT | Fault atau side channel pada operasi privat dapat membocorkan faktor atau kunci. |
-| Interoperabilitas | Tidak semua perangkat lunak, HSM, atau protokol menerima format multi-prime. |
+Semakin banyak faktor pada bit length `n` tetap, faktor individual cenderung lebih pendek dan factoring dapat lebih efisien. Implementasi juga harus menangani CRT coefficients dengan benar, side-channel, fault attack, dan interoperability. Multi-prime bukan serangan otomatis; risiko muncul bila faktor atau implementasinya tidak memenuhi target.
 
 ## Praktik aman
 
-1. Utamakan RSA dua-prima kecuali ada kebutuhan performa yang jelas dan terukur.
-2. Bila memakai multi-prime, gunakan ukuran modulus dan ukuran setiap prima yang memenuhi rekomendasi keamanan organisasi/standar.
-3. Gunakan pustaka kriptografi terpelihara dan generator angka acak kriptografis.
-4. Terapkan OAEP untuk enkripsi, PSS untuk tanda tangan, serta perlindungan side-channel/fault pada operasi CRT.
-5. Uji kompatibilitas format kunci sebelum deployment.
-
-## Catatan tentang “attack”
-
-Multi-prime RSA bukan otomatis rentan. Kerentanannya muncul apabila penambahan jumlah prima membuat faktor terlalu kecil, dipadukan dengan parameter lemah, atau implementasi bocor. Modulus multi-prime yang dirancang sesuai standar tetap memerlukan upaya faktorisasi besar untuk dipecahkan.
+Gunakan implementasi standar dan ukuran yang direkomendasikan, jangan memilih multi-prime hanya berdasarkan klaim “lebih cepat”, dan gunakan OAEP/PSS sesuai tujuan. Pastikan ekosistem menerima format key multi-prime. Jika tidak ada kebutuhan terukur, RSA dua faktor lebih interoperable.
 
 ## Referensi
 
-- [RFC 8017, Appendix A.1.2 — Multi-prime RSA](https://www.rfc-editor.org/rfc/rfc8017#appendix-A.1.2)
-- [NIST SP 800-56B Rev. 2](https://csrc.nist.gov/pubs/sp/800/56/b/r2/final)
+- [RFC 8017, Appendix A.1.2](https://www.rfc-editor.org/rfc/rfc8017.html#appendix-A.1.2) — IETF, November 2016; diakses 26 Desember 2026.
+- [NIST SP 800-56B Rev. 2](https://csrc.nist.gov/pubs/sp/800/56/b/r2/final) — NIST, Maret 2019; diperiksa 26 Desember 2026.

@@ -1,18 +1,47 @@
-## Vigenere Cipher
+# Vigenère Cipher
 
-**Vigenere Cipher** merupakan jenis algoritma cryptography dengan melakukan perubahan informasi melalui subtitusi (pergeseran) dengan menggunakan **key** berupa deretan kata.
+> Vigenère memakai rangkaian shift yang ditentukan oleh key berulang. Ia menyamarkan frekuensi huruf tunggal lebih baik daripada Caesar, tetapi periodisitas key memungkinkan analisis Kasiski dan index of coincidence.
 
-Algoritma ini pertama kali dikenalkan oleh [Giovan Battista Bellaso](https://en.wikipedia.org/wiki/Giovan_Battista_Bellaso) pada abad ke 16 dengan sebutan **Autokey Cipher**. Algoritma ini sangatlah tangguh terhadap pembobolan sampai abad ke 19. Sampai dengan [Friedrich Kasiski](https://en.wikipedia.org/wiki/Friedrich_Kasiski) memperkenalkan metode miliknya untuk melakukan **dechipering Vigenere Cipher** yang disebut **Kasiski Algorithm.** Pada abad ke 19 juga seorang ilmuan bernama [Blaise de Vigenère](https://en.wikipedia.org/wiki/Blaise_de_Vigen%C3%A8re) memperbaharui algoritma **Autokey Cipher**, dan telah terjadi kesalah pahaman tentang “first inventor” dari algoritma ini, sehingga namanya-lah yang digunakan sebagai nama dari algoritma **Vigenere Cipher** hingga sampai saat ini.
+## Model matematis
 
-Pada dasarnya algoritma ini hampir sama dengan algoritma **Caesar Cipher** hanya saja **key** yang digunakan tidak menggunakan satu nilai, melainkan deretan kata yang telah dimetakan kedalam angka numerik. Formula yang digunakan untuk melakukan **encryption** dan **decryption**nya pun serupa yaitu:
+Petakan huruf `A=0..Z=25`. Untuk plaintext `P_i` dan key `K_i`, `C_i=(P_i+K_i) mod 26`; decrypt `P_i=(C_i-K_i) mod 26`. Key diulang agar sepanjang teks. Konvensi contoh ini hanya menggeser huruf dan mempertahankan karakter nonhuruf.
 
-| Encryption              | Decryption             |
-| ----------------------- | ---------------------- |
-| E(x) = ( x + k ) mod 26 | D(x) = ( x- k ) mod 26 |
-- E(x) adalah hasil **encryption**, dimana x adalah dari huruf original atau **plaintext**.
-- D(x) adalah hasil **decryption**, dimana x adalah dari huruf yang telah terdecrypt atau **ciphertext**.
-- k adalah nilai atau **key** yang digunakan untuk menggeser huruf. Pada **Vigenere Cipher** i menunjukan huruf ke- yang dilakukan **encryption**
-- Mod 26 masih digunakan dikarenakan untuk membuat kata kita masih menggunakan huruf alfabet, sehingga ketika nilai operasinya lebih atau kurang dari 26 maka kita akan tetap dapat melakukan pemetaannya.
-- Kita ingin memastikan bahwa hasil dari encryption masih berada dalam rentang dari (0, ukuran_alfabet-1), sehingga kita gunakanlah mod26.
+## Contoh
 
-sumber: https://kresna-devara.medium.com/cryptography-vigenere-cipher-5575752f4d10
+Plaintext `ATTACKATDAWN`, key `LEMON` diulang menjadi `LEMONLEMONLE`, ciphertext `LXFOPVEFRNHR`.
+
+```python
+def vigenere(text, key, decrypt=False):
+    key = ''.join(ch.upper() for ch in key if ch.isascii() and ch.isalpha())
+    if not key:
+        raise ValueError("Key harus memiliki huruf A-Z.")
+    result, position = [], 0
+    direction = -1 if decrypt else 1
+    for char in text:
+        if char.isascii() and char.isalpha():
+            base = ord('A') if char.isupper() else ord('a')
+            shift = ord(key[position % len(key)]) - ord('A')
+            result.append(chr((ord(char) - base + direction * shift) % 26 + base))
+            position += 1
+        else:
+            result.append(char)
+    return ''.join(result)
+
+ciphertext = vigenere("ATTACKATDAWN", "LEMON")
+print(ciphertext, vigenere(ciphertext, "LEMON", decrypt=True))
+```
+
+Output `LXFOPVEFRNHR ATTACKATDAWN`. Key position maju hanya saat huruf diproses.
+
+## Kasiski dan panjang key
+
+Jika potongan plaintext berulang sejajar dengan posisi key sama, ciphertext dapat memperlihatkan potongan berulang. Kasiski examination mencari jarak pengulangan dan faktor persekutuan sebagai kandidat panjang key; index of coincidence dapat membantu menguji kandidat. Keduanya heuristik: ciphertext pendek atau key acak panjang dapat mengurangi sinyal.
+
+## Sejarah dan batasan
+
+Sandi ini sering dikaitkan dengan Blaise de Vigenère, tetapi bentuk yang kini disebut Vigenère lebih awal dijelaskan oleh Giovan Battista Bellaso pada abad ke-16. Vigenère tetap cipher klasik yang rentan; key berulang bukan one-time pad.
+
+## Referensi
+
+- [Trithemius, Bellaso, Vigenère: Origins of the Polyalphabetic Ciphers](https://ep.liu.se/ecp/171/007/ecp2020_171_007.pdf) — Paolo Bonavoglia, HistoCrypt 2020; diakses 26 Desember 2026.
+- [Handbook of Applied Cryptography, Chapter 1](https://cacr.uwaterloo.ca/hac/) — 1996; diakses 26 Desember 2026.

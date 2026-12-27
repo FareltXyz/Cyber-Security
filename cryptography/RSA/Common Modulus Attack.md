@@ -1,52 +1,34 @@
 # Common Modulus Attack
 
-Common Modulus Attack terjadi saat **modulus yang sama** `n` dipakai untuk mengenkripsi pesan `m` yang sama dengan dua eksponen publik berbeda, `e₁` dan `e₂`. Ini adalah desain yang keliru: sebuah modulus RSA harus terkait pada satu pasangan kunci, bukan dibagikan antar pengguna atau skema.
+> Common modulus attack memulihkan plaintext yang sama bila raw RSA memakai modulus `n` yang sama dengan dua eksponen publik relatif prima. Praktik ini merupakan kegagalan desain key management.
 
-## Prasyarat
+## Dasar matematis
 
-Tersedia dua ciphertext:
+Dua ciphertext memenuhi `c1=m^e1 mod n` dan `c2=m^e2 mod n`. Jika `gcd(e1,e2)=1`, Extended Euclidean Algorithm memberi integer `a,b` sehingga `a*e1+b*e2=1`. Maka `m = c1^a * c2^b mod n`. Pangkat negatif berarti modular inverse. Rumus langsung memerlukan ciphertext yang dapat diinvers modulo `n`, umumnya `gcd(m,n)=1`.
 
-`c₁ = m^e₁ mod n`  
-`c₂ = m^e₂ mod n`
+## Contoh modular
 
-serta:
+Untuk `n=55`, `m=7`, `e1=3`, `e2=5`, identitas `2*3 - 1*5 = 1` memberi `m = c1^2 * inverse(c2) mod 55`.
 
-- `n` sama pada kedua public key;
-- plaintext `m` sama;
-- `gcd(e₁, e₂) = 1`;
-- umumnya `m` harus relatif prima terhadap `n` agar invers modular yang diperlukan ada.
+```python
+n, m = 55, 7
+e1, e2 = 3, 5
+c1, c2 = pow(m, e1, n), pow(m, e2, n)
+recovered = (pow(c1, 2, n) * pow(c2, -1, n)) % n
+print(c1, c2, recovered)
+```
 
-## Mengapa berhasil
+Output `13 32 7`. Contoh memakai angka kecil dan textbook RSA untuk memperlihatkan identitas Bézout; bukan konfigurasi aman.
 
-Karena `gcd(e₁, e₂) = 1`, Extended Euclidean Algorithm dapat mencari bilangan bulat `a` dan `b` sehingga:
+## Syarat dan kasus gagal
 
-`a × e₁ + b × e₂ = 1`
-
-Kemudian:
-
-`m = c₁^a × c₂^b mod n`
-
-Jika salah satu koefisien negatif, pangkat negatif dihitung sebagai invers modular ciphertext terkait, bukan sebagai pembagian biasa.
-
-## Ilustrasi
-
-Misalnya Extended Euclidean Algorithm menghasilkan `a = 2` dan `b = -1`, sehingga `2e₁ - e₂ = 1`. Pesan dapat dihitung dari `c₁² × c₂⁻¹ mod n`. Tidak ada faktorisasi `n` yang diperlukan; relasi kedua eksponen sudah cukup.
-
-## Kondisi yang tidak cocok
-
-- Jika pesannya tidak sama, persamaan di atas tidak menghasilkan plaintext.
-- Jika modulus berbeda, gunakan materi lain; serangan ini tidak berlaku.
-- Jika `gcd(e₁, e₂) ≠ 1`, serangan bentuk dasar tidak langsung memberi `m`.
-- Padding probabilistik yang benar membuat blok yang masuk ke RSA berbeda, sehingga pesan aplikasi yang sama tidak menghasilkan nilai `m` internal yang sama.
+Modulus harus sama, plaintext representative sama, eksponen relatif prima, dan padding tidak boleh mengubah representative secara berbeda. Jika `gcd(e1,e2)>1`, relasi Bézout tidak memberi 1. Jika `gcd(m,n)>1`, inverse mungkin tidak ada; beberapa kondisi justru dapat membuat GCD mengungkap faktor.
 
 ## Mitigasi
 
-- Buat modulus unik untuk setiap pemilik kunci RSA.
-- Jangan membagikan `p`, `q`, atau `n` antar sertifikat, pengguna, maupun layanan.
-- Gunakan OAEP untuk enkripsi dan PSS untuk tanda tangan.
-- Saat audit, kelompokkan public key berdasarkan `n`; modulus duplikat harus diperlakukan sebagai insiden desain dan kunci perlu diganti.
+Setiap entitas harus memiliki modulus RSA unik. Jangan berbagi faktor atau `n` antar sertifikat/pemilik. Pakai OAEP untuk encryption dan PSS untuk signatures. Inventory modulus publik dan cari duplikasi secara aman; bila ditemukan, rotasi kunci dan telaah pemakaian.
 
 ## Referensi
 
-- [RFC 8017 — RSAES-OAEP](https://www.rfc-editor.org/rfc/rfc8017#section-7.1)
-- [Handbook of Applied Cryptography, Chapter 8](https://cacr.uwaterloo.ca/hac/)
+- [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017.html) — IETF, November 2016; OAEP/PSS; diakses 26 Desember 2026.
+- [Handbook of Applied Cryptography, Chapter 8](https://cacr.uwaterloo.ca/hac/) — Menezes, van Oorschot, dan Vanstone, 1996; diakses 26 Desember 2026.

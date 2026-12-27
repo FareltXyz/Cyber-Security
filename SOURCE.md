@@ -24,7 +24,7 @@
 - CSRF
 - Command Injection
 - Dependency Confusion
-- Directory Traversal % File Inclusion
+- Directory Traversal & File Inclusion
 - GraphQL Injection
 - HTTP Parameter Pollution
 - Insecure Deserialization
@@ -36,7 +36,7 @@
 - Request Smuggling
 - SQL Injection
 - Server Side Template Injection
-- Typw Juggling
+- Type Juggling
 - Upload Insecure Files
 - Web Sockets
 - XSS Injection

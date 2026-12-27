@@ -1,34 +1,34 @@
-**Sandi Atbash** (Atbash Cipher) adalah ==jenis **sandi substitusi monoalfabetik** yang sangat sederhana, di mana alfabet **dibalik secara total** dari belakang ke depan==.
+# Atbash Cipher
 
-Sandi ini awalnya dibuat untuk alfabet Ibrani, namun bisa digunakan untuk alfabet apa saja, termasuk alfabet Latin modern (A-Z) yang kita gunakan saat ini.
+> Atbash membalik alfabet: A↔Z, B↔Y, dan seterusnya. Tidak ada secret key; transformasinya self-inverse dan hanya cocok untuk teka-teki atau pengenalan substitution.
 
-Cara Kerja Sandi Atbash
+## Rumus dan contoh
 
-Cara kerjanya mirip seperti cermin. Huruf pertama (A) digantikan oleh huruf terakhir (Z), huruf kedua (B) digantikan oleh huruf kedua dari belakang (Y), dan seterusnya.
+Untuk huruf alfabet Latin dengan indeks `x` dari 0 sampai 25, hasilnya `y=25-x`. Karena operasi yang sama membalik lagi, enkripsi dan dekripsi identik. Contoh `KOPI` menjadi `PLKR`.
 
-Berikut adalah tabel pemetaan untuk alfabet Latin:
+```python
+def atbash(text):
+    output = []
+    for char in text:
+        if 'A' <= char <= 'Z':
+            output.append(chr(ord('Z') - (ord(char) - ord('A'))))
+        elif 'a' <= char <= 'z':
+            output.append(chr(ord('z') - (ord(char) - ord('a'))))
+        else:
+            output.append(char)
+    return ''.join(output)
 
-| Huruf Asli (Plaintext)                    | Huruf Sandi (Ciphertext)                  |
-| ----------------------------------------- | ----------------------------------------- |
-| **A, B, C, D, E, F, G, H, I, J, K, L, M** | **Z, Y, X, W, V, U, T, S, R, Q, P, O, N** |
-| **N, O, P, Q, R, S, T, U, V, W, X, Y, Z** | **M, L, K, J, I, H, G, F, E, D, C, B, A** |
+encoded = atbash("KOPI!")
+print(encoded, atbash(encoded))
+```
 
-Contoh Penggunaan
+Output `PLKR! KOPI!`. Tanda baca dan spasi dipertahankan; alfabet lain memerlukan pemetaan tersendiri.
 
-- **Pesan Asli:** `K O P I`
+## Asal nama dan keamanan
 
-- **Proses:**
-    - K menjadi P
-    - O menjadi L
-    - P menjadi K
-    - I menjadi R
+Nama Atbash berasal dari pasangan huruf Ibrani aleph–taw dan bet–shin. Pada alfabet Latin, karena mapping tetap dan diketahui, siapa pun dapat membalik ciphertext tanpa menebak key. Tidak menawarkan confidentiality.
 
-- **Pesan Sandi:** `P L K R`
+## Referensi
 
-Karakteristik Unik
-
-- **Sandi Simetris:** Atbash adalah sandi yang _self-inverse_. Artinya, **rumus untuk menyandikan (enkripsi) dan membuka sandi (dekripsi) adalah sama**. Anda tidak perlu membalikkan rumus untuk membaca pesan rahasianya; cukup masukkan kembali pesan sandi tersebut ke tabel Atbash yang sama.
-
-- **Asal-Usul Nama:** Nama "Atbash" berasal dari huruf-huruf alfabet Ibrani: **Aleph** (huruf 1), **Taw** (huruf terakhir), **Bet** (huruf 2), dan **Shin** (huruf kedua dari belakang). Jika disingkat menjadi A-T-B-Sh.
-
-Karena polanya yang sangat konsisten dan tanpa kunci rahasia, sandi ini **sangat mudah dipecahkan** dan tidak aman untuk menyembunyikan informasi rahasia di zaman modern. Saat ini, Atbash lebih sering digunakan dalam teka-teki, permainan, atau sebagai materi dasar untuk belajar kriptografi.
+- [Atbash](https://www.biblicaltraining.org/library/atbash) — BiblicalTraining Encyclopedia; diakses 26 Desember 2026.
+- [Handbook of Applied Cryptography](https://cacr.uwaterloo.ca/hac/) — 1996; diakses 26 Desember 2026.

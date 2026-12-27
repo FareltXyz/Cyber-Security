@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "web exploitation/JSON Web Token Attacks/What is JSON?.md",
-                "mode": "source",
+                "file": "SOURCE.md",
+                "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "What is JSON?"
+              "title": "SOURCE"
             }
           }
         ]
@@ -190,6 +190,7 @@
   },
   "active": "9e5790700afda4a8",
   "lastOpenFiles": [
+    "web exploitation/JSON Web Token Attacks/What is JSON?.md",
     "web exploitation/JSON Web Token Attacks/JWT Attacks.md",
     "web exploitation/JSON Web Token Attacks/JSON Web Token.canvas",
     "web exploitation/Insecure FIle/Insecure File Upload.md",
